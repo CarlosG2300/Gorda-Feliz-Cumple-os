@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Feliz Cumpleaños - Nuestro Recuerdo</title>
+    <style>
+        /* Reseteo y estilos base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* ========== PANTALLA DE SPLASH ========== */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .splash-screen.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .splash-title {
+            color: #fff;
+            font-size: 28px;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 107, 129, 0.6);
+            animation: pulseText 2s ease-in-out infinite;
+        }
+
+        .splash-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        @keyframes pulseText {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Corazón clickeable */
+        .splash-heart {
+            font-size: 80px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s ease;
+            filter: drop-shadow(0 0 25px rgba(255, 71, 87, 0.7));
+            animation: heartBounce 1.2s ease-in-out infinite;
+        }
+
+        .splash-heart:active {
+            transform: scale(0.85);
+            animation: none;
+        }
+
+        .splash-heart.tap-effect {
+            animation: tapPulse 0.3s ease-out;
+        }
+
+        @keyframes heartBounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes tapPulse {
+            0% {
+                transform: scale(0.85);
+            }
+
+            50% {
+                transform: scale(1.25);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Frase dinámica */
+        .splash-phrase {
+            color: #ff6b81;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 25px;
+            min-height: 30px;
+            text-align: center;
+            transition: opacity 0.3s ease;
+            text-shadow: 0 0 10px rgba(255, 107, 129, 0.4);
+        }
+
+        /* Barra de progreso */
+        .progress-container {
+            width: 260px;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            margin-top: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.2);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff4757, #ff6b81, #ff4757);
+            background-size: 200% 100%;
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: shimmer 2s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .progress-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .tap-hint {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            margin-top: 20px;
+            animation: fadeInOut 2s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Partículas de corazón al hacer tap */
+        .heart-particle {
+            position: fixed;
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 1001;
+            animation: particleFly 0.8s ease-out forwards;
+        }
+
+        @keyframes particleFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0.3);
+            }
+        }
+
+        /* ========== CONTENIDO PRINCIPAL ========== */
+        .main-content {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 0 40px;
+            flex-direction: column;
+        }
+
+        .main-content.visible {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Contenedor principal estilo móvil */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Slider de Fotos */
+        .slider {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+            background: #eee;
+            touch-action: pan-y;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Indicadores de slide */
+        .slide-indicators {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 5;
+        }
+
+        .slide-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transition: background 0.3s ease, transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .slide-dot.active {
+            background: #fff;
+            transform: scale(1.3);
+        }
+
+        /* Flechas de navegación */
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            border: none;
+            font-size: 24px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+            user-select: none;
+        }
+
+        .slider-arrow:active {
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .slider-arrow.left {
+            left: 8px;
+        }
+
+        .slider-arrow.right {
+            right: 8px;
+        }
+
+        /* Sección de textos */
+        .content {
+            padding: 30px 20px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        h1 {
+            color: #ff4757;
+            font-size: 26px;
+            margin-bottom: 15px;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+        }
+
+        p {
+            color: #57606f;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* Controles de audio actualizados */
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: auto;
+            margin-bottom: 10px;
+            background: #fff0f2;
+            padding: 8px 16px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.15);
+            align-self: center;
+            max-width: 90%;
+        }
+
+        .ctrl-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(255, 71, 87, 0.25);
+            transition: transform 0.2s, background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.92);
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .volume-slider {
+            width: 75px;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ffd2d7;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff4757;
+            cursor: pointer;
+        }
+
+        /* Lightbox para ver imagen grande */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.15);
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            color: #fff;
+            font-size: 36px;
+            cursor: pointer;
+            z-index: 2001;
+            transition: transform 0.2s;
+        }
+
+        .lightbox-close:hover {
+            transform: scale(1.2);
+        }
+
+        /* Hacer las slides clickeables */
+        .slide {
+            cursor: pointer;
+        }
+
+        /* Fecha debajo del título */
+        .date-label {
+            color: #ff6b81;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        /* ========== SOBRE / ENVELOPE ========== */
+        .envelope-section {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .envelope-container {
+            width: 280px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s ease, opacity 0.5s ease 0.7s, max-height 0.5s ease 0.7s, margin 0.5s ease 0.7s;
+            max-height: 200px;
+        }
+
+        .envelope-container.fade-out {
+            opacity: 0;
+            max-height: 0;
+            margin: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .envelope-container:hover {
+            transform: scale(1.03);
+        }
+
+        .envelope-body {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(145deg, #f5e6c8, #e8d5a8);
+            border-radius: 0 0 14px 14px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #d4c49a;
+            border-top: none;
+        }
+
+        .envelope-seal {
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #c0392b, #922b21);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-container:hover .envelope-seal {
+            transform: rotate(15deg);
+        }
+
+        .envelope-text {
+            color: #8b7355;
+            font-size: 13px;
+            font-style: italic;
+            font-family: 'Georgia', serif;
+        }
+
+        .envelope-flap {
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 90px solid #dcc99e;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 3;
+            transform-origin: top center;
+            transition: transform 0.7s ease;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.1));
+        }
+
+        .envelope-container.open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-container.open .envelope-seal {
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .envelope-hint {
+            color: #8b7355;
+            font-size: 12px;
+            margin-bottom: 10px;
+            animation: fadeInOut 2s ease-in-out infinite;
+            transition: opacity 0.5s ease, max-height 0.5s ease, margin 0.5s ease;
+            max-height: 30px;
+        }
+
+        .envelope-hint.fade-out {
+            opacity: 0;
+            max-height: 0;
+            margin: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .envelope-wavy {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #8b7355;
+        }
+
+        /* Carta que se despliega debajo */
+        .letter-container {
+            width: 100%;
+            max-width: 380px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.8s ease, opacity 0.5s ease, margin 0.5s ease;
+            opacity: 0;
+            margin-top: 0;
+        }
+
+        .letter-container.visible {
+            max-height: 2000px;
+            opacity: 1;
+            margin-top: 20px;
+        }
+
+        .letter {
+            background: linear-gradient(180deg, #fdf8ee, #f9f0dc);
+            border-radius: 12px;
+            padding: 35px 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e8d5a8;
+            position: relative;
+            text-align: center;
+        }
+
+        .letter::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(transparent,
+                    transparent 30px,
+                    rgba(200, 180, 140, 0.15) 30px,
+                    rgba(200, 180, 140, 0.15) 31px);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .letter-decoration {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .letter p {
+            color: #5d4e37;
+            font-size: 15px;
+            line-height: 1.8;
+            margin: 0;
+            text-align: center;
+            font-family: 'Georgia', serif;
+            position: relative;
+            z-index: 1;
+        }
+
+        .letter-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #b8a88a;
+            font-style: italic;
+        }
+
+        .close-letter-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+            display: inline-block;
+            transition: transform 0.2s ease;
+            user-select: none;
+            position: relative;
+            z-index: 10;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            animation: pulse-heart 1.5s infinite;
+        }
+
+        .close-letter-btn:hover {
+            transform: scale(1.22);
+            animation: none;
+        }
+
+        .heart-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 3px 6px rgba(255, 59, 84, 0.4));
+            transition: filter 0.2s ease;
+        }
+
+        .close-letter-btn:hover .heart-svg {
+            filter: drop-shadow(0 5px 12px rgba(255, 59, 84, 0.65));
+        }
+
+        @keyframes pulse-heart {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Fondo dinámico fijo que previene que los corazones ensanchen la página */
+        #hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Efecto de corazones flotantes en el fondo */
+        .heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.8);
+            animation: float 6s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* ========== RESPONSIVE: TELÉFONOS (hasta 480px) ========== */
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 0;
+                align-items: center;
+            }
+
+            .main-content {
+                padding: 10px 0 30px;
+                width: 100%;
+            }
+
+            .main-content.visible {
+                align-items: center;
+            }
+
+            .container {
+                max-width: 95vw;
+                border-radius: 16px;
+                margin: 0 auto;
+            }
+
+            /* Splash screen */
+            .splash-title {
+                font-size: 22px;
+                padding: 0 20px;
+            }
+
+            .splash-subtitle {
+                font-size: 12px;
+            }
+
+            .splash-heart {
+                font-size: 65px;
+            }
+
+            .splash-phrase {
+                font-size: 15px;
+                padding: 0 20px;
+            }
+
+            .progress-container {
+                width: 220px;
+            }
+
+            /* Slider */
+            .slider {
+                height: 260px;
+            }
+
+            .slider-arrow {
+                width: 32px;
+                height: 32px;
+                font-size: 20px;
+            }
+
+            .slide-dot {
+                width: 7px;
+                height: 7px;
+            }
+
+            /* Contenido */
+            .content {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+
+            .date-label {
+                font-size: 13px;
+            }
+
+            /* Controles de audio */
+            .audio-controls {
+                padding: 6px 12px;
+                gap: 8px;
+                max-width: 95%;
+            }
+
+            .ctrl-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 13px;
+            }
+
+            .volume-slider {
+                width: 60px;
+            }
+
+            /* Sobre */
+            .envelope-container {
+                width: 240px;
+            }
+
+            .envelope-body {
+                height: 155px;
+            }
+
+            .envelope-flap {
+                border-left: 120px solid transparent;
+                border-right: 120px solid transparent;
+                border-top: 78px solid #dcc99e;
+            }
+
+            .envelope-body::before {
+                border-left: 120px solid transparent;
+                border-right: 120px solid #ecdcb9;
+                border-bottom: 78px solid #ecdcb9;
+            }
+
+            .envelope-body::after {
+                border-right: 120px solid transparent;
+                border-left: 120px solid #ecdcb9;
+                border-bottom: 78px solid #ecdcb9;
+            }
+
+            .envelope-seal {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            .envelope-text {
+                font-size: 11px;
+            }
+
+            /* Carta */
+            .letter-container {
+                max-width: 95vw;
+            }
+
+            .letter {
+                padding: 25px 18px;
+            }
+
+            .letter p {
+                font-size: 14px;
+                line-height: 1.7;
+            }
+
+            /* Lightbox */
+            .lightbox img {
+                max-width: 95%;
+                max-height: 80vh;
+                border-radius: 8px;
+            }
+
+            .lightbox-close {
+                top: 15px;
+                right: 15px;
+                font-size: 30px;
+            }
+        }
+
+        /* ========== RESPONSIVE: TELÉFONOS PEQUEÑOS (hasta 360px - iPhone SE, Galaxy S) ========== */
+        @media screen and (max-width: 360px) {
+            .splash-title {
+                font-size: 19px;
+            }
+
+            .splash-heart {
+                font-size: 55px;
+            }
+
+            .splash-phrase {
+                font-size: 13px;
+            }
+
+            .progress-container {
+                width: 190px;
+            }
+
+            .slider {
+                height: 220px;
+            }
+
+            h1 {
+                font-size: 18px;
+            }
+
+            .content {
+                padding: 15px 12px;
+            }
+
+            .audio-controls {
+                padding: 5px 8px;
+                gap: 6px;
+            }
+
+            .ctrl-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 12px;
+            }
+
+            .volume-slider {
+                width: 50px;
+            }
+
+            .envelope-container {
+                width: 210px;
+            }
+
+            .envelope-body {
+                height: 135px;
+            }
+
+            .envelope-flap {
+                border-left: 105px solid transparent;
+                border-right: 105px solid transparent;
+                border-top: 68px solid #dcc99e;
+            }
+
+            .envelope-body::before {
+                border-left: 105px solid transparent;
+                border-right: 105px solid #ecdcb9;
+                border-bottom: 68px solid #ecdcb9;
+            }
+
+            .envelope-body::after {
+                border-right: 105px solid transparent;
+                border-left: 105px solid #ecdcb9;
+                border-bottom: 68px solid #ecdcb9;
+            }
+
+            .letter {
+                padding: 20px 14px;
+            }
+
+            .letter p {
+                font-size: 13px;
+            }
+        }
+
+        /* ========== RESPONSIVE: TABLETS (481px - 768px) ========== */
+        @media screen and (min-width: 481px) and (max-width: 768px) {
+            .container {
+                max-width: 420px;
+            }
+
+            .letter-container {
+                max-width: 400px;
+            }
+        }
+
+        /* Fix iOS input zoom */
+        @media screen and (max-width: 480px) {
+            input[type="range"] {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========== PANTALLA DE SPLASH ========== -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-title">✨ Preparando tu regalo ✨</div>
+        <div class="splash-subtitle">TOCA EL CORAZÓN</div>
+
+        <div class="splash-heart" id="splashHeart" onclick="tapHeart()">❤️</div>
+
+        <div class="splash-phrase" id="splashPhrase"></div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">0%</div>
+
+        <div class="tap-hint">👆 Toca el corazón para continuar</div>
+    </div>
+
+    <!-- ========== CONTENIDO PRINCIPAL ========== -->
+    <div class="main-content" id="mainContent">
+
+        <!-- Fondo dinámico -->
+        <div id="hearts-container"></div>
+
+        <!-- Carta interactiva -->
+        <div class="container">
+
+            <!-- Carrusel de imágenes -->
+            <div class="slider" id="sliderContainer">
+                <img src="Ima/1.jpeg" class="slide active" alt="Nuestra foto 1" onclick="openLightbox(this.src)">
+                <img src="Ima/2.jpeg" class="slide" alt="Nuestra foto 2" onclick="openLightbox(this.src)">
+                <img src="Ima/3.jpeg" class="slide" alt="Nuestra foto 3" onclick="openLightbox(this.src)">
+                <img src="Ima/4.jpeg" class="slide" alt="Nuestra foto 4" onclick="openLightbox(this.src)">
+                <img src="Ima/5.jpeg" class="slide" alt="Nuestra foto 5" onclick="openLightbox(this.src)">
+                <img src="Ima/6.jpeg" class="slide" alt="Nuestra foto 6" onclick="openLightbox(this.src)">
+                <img src="Ima/7.jpeg" class="slide" alt="Nuestra foto 7" onclick="openLightbox(this.src)">
+                <img src="Ima/8.jpeg" class="slide" alt="Nuestra foto 8" onclick="openLightbox(this.src)">
+
+                <!-- Flechas de navegación -->
+                <button class="slider-arrow left" onclick="prevSlide()">&#8249;</button>
+                <button class="slider-arrow right" onclick="nextSlide()">&#8250;</button>
+
+                <!-- Indicadores -->
+                <div class="slide-indicators">
+                    <div class="slide-dot active" onclick="goToSlide(0)"></div>
+                    <div class="slide-dot" onclick="goToSlide(1)"></div>
+                    <div class="slide-dot" onclick="goToSlide(2)"></div>
+                    <div class="slide-dot" onclick="goToSlide(3)"></div>
+                    <div class="slide-dot" onclick="goToSlide(4)"></div>
+                    <div class="slide-dot" onclick="goToSlide(5)"></div>
+                    <div class="slide-dot" onclick="goToSlide(6)"></div>
+                    <div class="slide-dot" onclick="goToSlide(7)"></div>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Título y Dedicatoria -->
+                <h1>Hoy es el cumpleaños de una amiga especial 💖</h1>
+                <div class="date-label">📅 30-08-2026</div>
+
+                <!-- Etiqueta de audio oculta -->
+                <audio id="bg-music"
+                    src="Music/Quevedo%20Ft.%20Ovy%20On%20The%20Drums%20-%20Sin%20Senal%20%28WWW.ELGENERO.AI%29.mp3"
+                    loop preload="auto"></audio>
+
+                <!-- Controles de música duales -->
+                <div class="audio-controls">
+                    <button class="ctrl-btn play-btn" id="playBtn" onclick="toggleMusic()"
+                        title="Pausar/Reproducir">▶️</button>
+                    <div class="volume-container">
+                        <button class="ctrl-btn volume-btn" id="volumeBtn" onclick="toggleMute()"
+                            title="Silenciar/Activar">🔊</button>
+                        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1.0" step="0.1"
+                            value="1.0" oninput="adjustVolume(this.value)" title="Ajustar volumen">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Divisor ondulado entre la tarjeta y el sobre (como en la referencia) -->
+        <div class="envelope-wavy">~</div>
+
+        <!-- Sección del sobre independiente y beige -->
+        <div class="envelope-section">
+            <div class="envelope-hint" id="envelopeHint">👇 Toca el sobre para descubrir su contenido</div>
+            <div class="envelope-container" id="envelope" onclick="toggleEnvelope()">
+                <div class="envelope-flap"></div>
+                <div class="envelope-body">
+                    <!-- Sello de lacre tipo botón círculo rojo oscuro -->
+                    <div class="envelope-seal">
+                        <span
+                            style="font-family: 'Georgia', serif; font-style: italic; color: #fff; font-size: 11px;">Descúbrelo</span>
+                    </div>
+                    <div class="envelope-text">Hay algo dentro para ti</div>
+                </div>
+            </div>
+
+            <!-- La carta que se despliega hacia abajo de forma ilimitada -->
+            <div class="letter-container" id="letterContainer">
+                <div class="letter">
+                    <div class="letter-decoration">🎈🎂🎈</div>
+                    <p id="dedicatoria">
+                        Hay personas que llegan y lo cambian todo.<br>
+                        Este año pasaron un montón cosas, me volví a enamorar de verdad, tenía 2 años que no me pasaba,
+                        este año también es mi prime en cuestiones que tú y yo sabemos aja, JAKJS también pasaron malos
+                        momentos siempre digo que mi vida es un carrusel de emociones pero hay una constante una
+                        presencia tú, porque las personas que más termino amando se terminan de separar de mi vida tarde
+                        o temprano, pero tu no marica eres una de mis amistades femeninas que más ha estado conmigo en
+                        todo momentos en los malos y los buenos, y si los buenos fueron buenos de verdad no fue porque
+                        coronee con una amiga tuya o algo que yo gane, fue que fua gracias a ti, y a que tú estuviste
+                        conmigo y me haz ayudado y espero seguir teniéndote a mi lado, porque eres una de esas amistades
+                        que no deseo perder te mereces más que esto, tenemos que seguir jodiendo JUNTOS... Feliz
+                        Cumpleaños Johanny Gonzales (Gorda jajaja).. ❤️
+                    </p>
+                    <div class="letter-footer">HECHO CON AMOR</div>
+                    <button class="close-letter-btn" onclick="closeEnvelope()" title="Guardar carta en el sobre">
+                        <svg class="heart-svg" viewBox="0 0 32 29.6">
+                            <defs>
+                                <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff7f90" />
+                                    <stop offset="40%" stop-color="#ff3b54" />
+                                    <stop offset="100%" stop-color="#e81c3f" />
+                                </linearGradient>
+                                <linearGradient id="shineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="rgba(255, 255, 255, 0.85)" />
+                                    <stop offset="100%" stop-color="rgba(255, 255, 255, 0.0)" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Base de corazón con degradado  -->
+                            <path
+                                d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"
+                                fill="url(#heartGradient)" />
+                            <!-- Brillo 3D (Reflejo gel) -->
+                            <path
+                                d="M8,2 C12,2 14.5,4.3 15,6.5 C13,4.5 9,4 6,5 C4.5,5.5 3.5,6.5 3,7.5 C2.5,5.5 4,2 8,2 Z"
+                                fill="url(#shineGrad)" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox para ver imagen grande -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close">&times;</span>
+        <img id="lightbox-img" src="" alt="Foto ampliada">
+    </div>
+
+    <script>
+        // ========== SPLASH SCREEN LOGIC ==========
+        let tapCount = 0;
+        const maxTaps = 5;
+
+        const phrases = [
+            "Ya casi gorda, ya casi 😏",
+            "Dale dale que falta poco 💕",
+            "Eso negra, sigue! 🥰",
+            "Un poquito más gorda... 😘",
+            "¡LISTOOOO! 🎉🎁❤️"
+        ];
+
+        function tapHeart() {
+            if (tapCount >= maxTaps) return;
+
+            tapCount++;
+
+            // Iniciar la música de fondo en el primer click/tap del usuario
+            // Esto aprovecha la interacción real e inmediata para desbloquear las restricciones de los navegadores móviles
+            if (tapCount === 1) {
+                startAutoplayMusic();
+            }
+
+            const percent = Math.round((tapCount / maxTaps) * 100);
+
+            // Actualizar barra
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = percent + '%';
+
+            // Mostrar frase
+            const phraseEl = document.getElementById('splashPhrase');
+            phraseEl.style.opacity = '0';
+            setTimeout(() => {
+                phraseEl.textContent = phrases[tapCount - 1];
+                phraseEl.style.opacity = '1';
+            }, 150);
+
+            // Efecto de tap en el corazón
+            const heart = document.getElementById('splashHeart');
+            heart.classList.remove('tap-effect');
+            void heart.offsetWidth; // force reflow
+            heart.classList.add('tap-effect');
+
+            // Crear partículas de corazón
+            createHeartParticles();
+
+            // Si llegamos al 100%
+            if (tapCount >= maxTaps) {
+                setTimeout(() => {
+                    const splash = document.getElementById('splashScreen');
+                    splash.classList.add('hidden');
+                    document.getElementById('mainContent').classList.add('visible');
+
+                    // Eliminar splash del DOM después de la animación
+                    setTimeout(() => { splash.remove(); }, 800);
+                }, 1200);
+            }
+        }
+
+        function createHeartParticles() {
+            const heartEl = document.getElementById('splashHeart');
+            const rect = heartEl.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            const emojis = ['❤️', '💖', '💕', '✨', '💗', '💘'];
+
+            for (let i = 0; i < 6; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('heart-particle');
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+                const angle = (Math.PI * 2 / 6) * i + (Math.random() - 0.5);
+                const dist = 60 + Math.random() * 60;
+                const tx = Math.cos(angle) * dist;
+                const ty = Math.sin(angle) * dist;
+
+                particle.style.left = cx + 'px';
+                particle.style.top = cy + 'px';
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 800);
+            }
+        }
+
+        // ========== SLIDER LOGIC ==========
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.slide-dot');
+        let autoSlideTimer = null;
+
+        function goToSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+            resetAutoSlide();
+        }
+
+        function nextSlide() {
+            goToSlide((currentSlide + 1) % slides.length);
+        }
+
+        function prevSlide() {
+            goToSlide((currentSlide - 1 + slides.length) % slides.length);
+        }
+
+        // Auto-avance cada 15 segundos si no hay interacción
+        function resetAutoSlide() {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = setInterval(() => {
+                nextSlide();
+            }, 15000);
+        }
+        resetAutoSlide();
+
+        // Soporte para swipe táctil
+        const sliderEl = document.getElementById('sliderContainer');
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        sliderEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        sliderEl.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 40) {
+                if (diff > 0) {
+                    nextSlide(); // swipe izquierda = siguiente
+                } else {
+                    prevSlide(); // swipe derecha = anterior
+                }
+            }
+        }, { passive: true });
+
+        // ========== MUSIC LOGIC ==========
+        const music = document.getElementById('bg-music');
+        let isMuted = false;
+        let preMuteVolume = 1.0;
+        let isPlaying = false;
+
+        // Establecer el volumen inicial nativo al máximo (1.0) para garantizar volumen fuerte sin problemas de CORS local
+        music.volume = 1.0;
+
+        function startAutoplayMusic() {
+            music.play().then(() => {
+                isPlaying = true;
+                updateMusicControlsUI();
+            }).catch(err => {
+                console.warn("Autoplay bloqueado temporalmente por política del navegador. Presiona Play manualmente.", err);
+            });
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                music.pause();
+                isPlaying = false;
+                updateMusicControlsUI();
+            } else {
+                music.play().then(() => {
+                    isPlaying = true;
+                    updateMusicControlsUI();
+                }).catch(err => console.log(err));
+            }
+        }
+
+        function adjustVolume(val) {
+            const volumeNum = parseFloat(val);
+            music.volume = volumeNum;
+            const volumeSlider = document.getElementById('volumeSlider');
+            volumeSlider.value = volumeNum;
+
+            if (volumeNum > 0) {
+                isMuted = false;
+                preMuteVolume = volumeNum;
+            } else {
+                isMuted = true;
+            }
+            updateMusicControlsUI();
+        }
+
+        function toggleMute() {
+            if (isMuted) {
+                adjustVolume(preMuteVolume);
+            } else {
+                preMuteVolume = music.volume || 1.0;
+                adjustVolume(0);
+            }
+        }
+
+        function updateMusicControlsUI() {
+            const playBtn = document.getElementById('playBtn');
+            const volumeBtn = document.getElementById('volumeBtn');
+
+            // Icono de play/pause
+            if (isPlaying) {
+                playBtn.innerHTML = "⏸️";
+                playBtn.title = "Pausar música";
+            } else {
+                playBtn.innerHTML = "▶️";
+                playBtn.title = "Reproducir música";
+            }
+
+            // Icono de volumen según nivel real
+            const vol = music.volume;
+            if (vol === 0) {
+                volumeBtn.innerHTML = "🔇";
+            } else if (vol < 0.3) {
+                volumeBtn.innerHTML = "🔈";
+            } else if (vol < 0.7) {
+                volumeBtn.innerHTML = "🔉";
+            } else {
+                volumeBtn.innerHTML = "🔊";
+            }
+        }
+
+        // ========== FLOATING HEARTS ==========
+        const heartsContainer = document.getElementById('hearts-container');
+        setInterval(() => {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heart.style.fontSize = (Math.random() * 15 + 10) + 'px';
+
+            heartsContainer.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 7000);
+        }, 500);
+
+        // ========== LIGHTBOX LOGIC ==========
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = src;
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+        }
+
+        // ========== ENVELOPE LOGIC ==========
+        function toggleEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const envelopeHint = document.getElementById('envelopeHint');
+            const letterContainer = document.getElementById('letterContainer');
+
+            envelope.classList.add('open');
+
+            // Esperar a que la solapa se abra (0.7s) para desvanecer el sobre y mostrar la carta
+            setTimeout(() => {
+                envelope.classList.add('fade-out');
+                envelopeHint.classList.add('fade-out');
+
+                // Mostrar la carta
+                letterContainer.classList.add('visible');
+
+                // Desplazarse suavemente hacia abajo para enfocarse en la carta
+                setTimeout(() => {
+                    letterContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }, 700);
+        }
+
+        function closeEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const envelopeHint = document.getElementById('envelopeHint');
+            const letterContainer = document.getElementById('letterContainer');
+
+            // Desplazar suavemente hacia arriba para enfocar el sobre
+            const envelopeSection = document.querySelector('.envelope-section');
+            if (envelopeSection) {
+                envelopeSection.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+
+            // Primero ocultar la carta
+            letterContainer.classList.remove('visible');
+
+            // Recuperar el sobre
+            setTimeout(() => {
+                envelope.classList.remove('fade-out');
+                envelopeHint.classList.remove('fade-out');
+
+                // Cerrar la solapa después de que el sobre vuelva a aparecer
+                setTimeout(() => {
+                    envelope.classList.remove('open');
+                }, 300);
+            }, 400);
+        }
+    </script>
+</body>
+
+</html>

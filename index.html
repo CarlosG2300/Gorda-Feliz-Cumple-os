@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Feliz Cumpleaños - Nuestro Recuerdo</title>
+    <title>Feliz Cumpleaños Gorga</title>
     <style>
         /* Reseteo y estilos base */
         * {
@@ -1065,7 +1065,7 @@
                 <!-- Etiqueta de audio oculta -->
                 <audio id="bg-music"
                     src="Music/Quevedo%20Ft.%20Ovy%20On%20The%20Drums%20-%20Sin%20Senal%20%28WWW.ELGENERO.AI%29.mp3"
-                    loop preload="auto"></audio>
+                    loop preload="metadata" playsinline webkit-playsinline></audio>
 
                 <!-- Controles de música duales -->
                 <div class="audio-controls">
@@ -1298,15 +1298,30 @@
         let preMuteVolume = 1.0;
         let isPlaying = false;
 
-        // Establecer el volumen inicial nativo al máximo (1.0) para garantizar volumen fuerte sin problemas de CORS local
-        music.volume = 1.0;
+        // Detectar iOS (iPhone, iPad, iPod) — en iOS el volumen del audio es de solo lectura
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        // En dispositivos que no sean iOS, establecer volumen al máximo
+        if (!isIOS) {
+            music.volume = 1.0;
+        }
+
+        // En iOS, ocultar el slider de volumen porque no funciona (volumen controlado solo por botones físicos)
+        if (isIOS) {
+            const volSlider = document.getElementById('volumeSlider');
+            if (volSlider) volSlider.style.display = 'none';
+        }
 
         function startAutoplayMusic() {
+            // En iOS, necesitamos asegurar que el audio se "desbloquee" directamente en el gesto del usuario
             music.play().then(() => {
                 isPlaying = true;
                 updateMusicControlsUI();
             }).catch(err => {
-                console.warn("Autoplay bloqueado temporalmente por política del navegador. Presiona Play manualmente.", err);
+                console.warn("Autoplay bloqueado temporalmente. Presiona Play manualmente.", err);
+                // En iOS Safari antiguo, intentar desbloquear con load()
+                music.load();
             });
         }
 
@@ -1325,26 +1340,43 @@
 
         function adjustVolume(val) {
             const volumeNum = parseFloat(val);
-            music.volume = volumeNum;
+            // En iOS, music.volume es de solo lectura, pero .muted sí funciona
+            if (!isIOS) {
+                music.volume = volumeNum;
+            }
             const volumeSlider = document.getElementById('volumeSlider');
             volumeSlider.value = volumeNum;
 
             if (volumeNum > 0) {
                 isMuted = false;
+                music.muted = false;
                 preMuteVolume = volumeNum;
             } else {
                 isMuted = true;
+                music.muted = true;
             }
             updateMusicControlsUI();
         }
 
         function toggleMute() {
             if (isMuted) {
-                adjustVolume(preMuteVolume);
+                // Desmutear
+                isMuted = false;
+                music.muted = false;
+                if (!isIOS) {
+                    music.volume = preMuteVolume;
+                    document.getElementById('volumeSlider').value = preMuteVolume;
+                }
             } else {
-                preMuteVolume = music.volume || 1.0;
-                adjustVolume(0);
+                // Mutear
+                preMuteVolume = isIOS ? 1.0 : (music.volume || 1.0);
+                isMuted = true;
+                music.muted = true;
+                if (!isIOS) {
+                    document.getElementById('volumeSlider').value = 0;
+                }
             }
+            updateMusicControlsUI();
         }
 
         function updateMusicControlsUI() {
@@ -1360,16 +1392,23 @@
                 playBtn.title = "Reproducir música";
             }
 
-            // Icono de volumen según nivel real
-            const vol = music.volume;
-            if (vol === 0) {
+            // Icono de volumen/mute
+            if (isMuted || music.muted) {
                 volumeBtn.innerHTML = "🔇";
-            } else if (vol < 0.3) {
-                volumeBtn.innerHTML = "🔈";
-            } else if (vol < 0.7) {
-                volumeBtn.innerHTML = "🔉";
-            } else {
+            } else if (isIOS) {
+                // En iOS siempre mostrar volumen alto (controlado por botones físicos)
                 volumeBtn.innerHTML = "🔊";
+            } else {
+                const vol = music.volume;
+                if (vol === 0) {
+                    volumeBtn.innerHTML = "🔇";
+                } else if (vol < 0.3) {
+                    volumeBtn.innerHTML = "🔈";
+                } else if (vol < 0.7) {
+                    volumeBtn.innerHTML = "🔉";
+                } else {
+                    volumeBtn.innerHTML = "🔊";
+                }
             }
         }
 
